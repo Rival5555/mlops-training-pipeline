@@ -53,6 +53,7 @@ def test_full_pipeline_end_to_end_smoke(
     assert (config.export.output_dir / config.export.output_filename).exists()
 
 
+@pytest.mark.e2e
 @pytest.mark.filterwarnings("ignore::UserWarning")
 def test_full_pipeline_run_pipeline_e2e(
     base_test_config: PipelineConfig, synthetic_raw_dataset: Path

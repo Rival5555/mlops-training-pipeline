@@ -95,6 +95,9 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 minversion = "7.0"
 addopts = "-ra -q --strict-markers"
+markers = [
+    "e2e: full pipeline run, slow",
+]
 testpaths = ["tests"]
 pythonpath = ["."]
 filterwarnings = [

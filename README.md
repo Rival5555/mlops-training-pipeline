@@ -183,8 +183,21 @@ mypy src/
 
 ---
 
-## 7. CI/CD Integration
+## 7. CI Setup
 
 The repository includes GitHub Actions workflows under `.github/workflows/`:
-- **`ci.yml`**: Triggers on pull requests. Runs `ruff` linting, `mypy` type checking, and unit tests (with explicit gate testing).
+
+- **`ci.yml`** (pinned to Python `3.10.11`):
+  - **`lint-test`** (runs on every PR to `main` and every push to `main`): runs `ruff check .`, `ruff format --check .`, `mypy src tests`, and `pytest -m "not e2e" --maxfail=1 -q`.
+  - **`full-pipeline`** (runs **only on push/merge to `main`** after `lint-test` passes): pulls data via `dvc pull` if `.dvc/config` is present (otherwise falls back to `make generate-data`), runs `make train-standalone` with temporary `PREFECT_HOME` and `MPLCONFIGDIR` paths, and uploads `mlruns/` and `mlartifacts/` as workflow artifacts (7-day retention, even on failure).
 - **`retrain_pipeline.yml`**: Scheduled (weekly) or manually triggered (`workflow_dispatch`) retrain execution that logs directly to MLflow and builds release artifacts.
+
+### Required Repository Secrets
+
+Navigate to **GitHub Repository → Settings → Secrets and variables → Actions → New repository secret** to configure secrets:
+
+- **Current state (no `.dvc/config` remote configured):** **No secrets are required.** The `full-pipeline` job automatically falls back to generating a synthetic dataset via `make generate-data`.
+- **Once you configure a DVC remote (`.dvc/config`):** Add the credentials for your chosen backend and pass them into the `dvc pull` step in `.github/workflows/ci.yml`:
+  - **AWS S3:** `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, and `AWS_DEFAULT_REGION`
+  - **Google Cloud Storage (GCS):** `GOOGLE_APPLICATION_CREDENTIALS` (or service account JSON secret)
+  - **Azure Blob Storage:** `AZURE_STORAGE_CONNECTION_STRING`
