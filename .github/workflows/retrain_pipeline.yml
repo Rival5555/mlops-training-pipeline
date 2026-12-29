@@ -39,7 +39,7 @@ jobs:
 
       - name: Install Pipeline Dependencies
         run: |
-          uv venv --python 3.10.11
+          uv venv --clear --python 3.10.11
           uv pip install -e .
           echo "${{ github.workspace }}/.venv/bin" >> "$GITHUB_PATH"
 
